@@ -8,6 +8,24 @@
   window.URS = window.URS || {};
   window.URS.isLight = function () { return root.getAttribute("data-theme") === "light"; };
 
+  /* ---- one switch for everything that moves by itself; remembered ---- */
+  var resting = false;
+  try { resting = localStorage.getItem("urs-motion") === "paused"; } catch (e) {}
+  window.URS.motion = { paused: function () { return resting; } };
+  root.classList.toggle("motion-paused", resting);
+  document.querySelectorAll("[data-motion]").forEach(function (button) {
+    function label() { button.textContent = resting ? "Play motion" : "Pause motion"; button.hidden = reduce; }
+    label();
+    button.addEventListener("click", function () {
+      resting = !resting;
+      try { localStorage.setItem("urs-motion", resting ? "paused" : "on"); } catch (e) {}
+      root.classList.toggle("motion-paused", resting);
+      window.dispatchEvent(new CustomEvent("urs:motion"));
+    });
+    window.addEventListener("urs:motion", label);
+    if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener("change", function (e) { button.hidden = e.matches; });
+  });
+
   /* ---- theme ---- */
   var toggle = document.querySelector(".tt");
   function applyTheme(next) {

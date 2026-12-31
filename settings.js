@@ -23,4 +23,5 @@ window.URS_SETTINGS = {
     el.replaceWith(a);
   });
   if (s.isReleased) document.querySelectorAll("[data-saltglass-badge]").forEach(function (el) { el.remove(); });
+  if (s.isReleased) document.querySelectorAll("[data-saltglass-when]").forEach(function (el) { el.textContent = "On Steam"; });
 })();

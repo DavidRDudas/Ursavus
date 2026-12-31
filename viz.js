@@ -45,8 +45,8 @@
     var caption = document.getElementById("field-caption");
     var value = document.getElementById("field-value");
     var modeNames = { ripple: "Interference", lattice: "Dawn bear", orbit: "Orbital" };
-    var t = 0, raf = null, last = 0, visible = true, paused = reduce;
-    var mx = -1e5, hovering = false, kval = 3, kdir = 1, kdwell = 0;
+    var t = 0, raf = null, last = 0, visible = true, paused = reduce || !!(window.URS && window.URS.motion && window.URS.motion.paused());
+    var mx = -1e5, hovering = false, kval = consoleEl ? 5 : 3, kdir = consoleEl ? -1 : 1, kdwell = consoleEl ? 170 : 0;
     var px = 0, py = 0, tpx = 0, tpy = 0, fld = null;
 
     function syncControls() {
@@ -217,6 +217,7 @@
       hovering = false; syncControls(); refresh();
     });
     if (pauseButton) pauseButton.addEventListener("click", function () { paused = !paused; syncControls(); reconcile(); });
+    window.addEventListener("urs:motion", function () { paused = window.URS.motion.paused(); syncControls(); reconcile(); });
     window.addEventListener("urs:theme", function () { C = colors(root); refresh(); });
     window.addEventListener("resize", function () { s.resize(); refresh(); }, { passive: true });
     document.addEventListener("visibilitychange", reconcile);
