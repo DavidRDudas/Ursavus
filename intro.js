@@ -2,7 +2,8 @@
    The ident is SHATTERWING's UrsavusIdent, redrawn for the browser with the
    game's own cues, geometry and colours (1280x720 design space). Where the
    game fades to its title, the site is carved out of the dark by a level set
-   of the hero's equation, and the bear flies home to the header.
+   of the hero's equation. The bear flies to the hero, lays the block bear
+   sweep by sweep (voxels.js), and then flies home to the header.
    Plays on a fresh load or a reload, once per visit; any input skips ahead. */
 (function () {
   "use strict";
@@ -62,6 +63,9 @@
   // Times after the handoff, in seconds.
   var B_CAPTION = 0.30, B_LETTERS = 0.06, B_STAGGER = 0.055, B_LETTER = 0.32, B_BODY = [0.14, 0.42];
   var B_FRONT = [0.12, 2.15], B_FLIGHT = [1.3, 2.15], B_END = 2.4;
+  // With a hero to build: to the figure, over it, and home. The page is open
+  // and answers to its visitor from the end of the front on.
+  var B_OUT = [0.95, 1.6], B_BUILD = [1.6, 3.4], B_HOME = [3.55, 4.3], B_BUILT_END = 4.35;
   var QUICK_FRONT = [0.0, 1.05], QUICK_END = 1.15;
   // Reduced motion: the game's calm reveal, then a crossfade.
   var CALM_HOLD = 2.55, CALM_FADE = 0.7;
@@ -164,7 +168,7 @@
   /* ---------- clock ---------- */
   var T = 0, handoff = reduced ? CALM_HOLD : HANDOFF, quick = false, speed = 1;
   var paused = false, started = false, finished = false, raf = 0, last = 0;
-  var landed = false, emerged = false, skips = 0;
+  var landed = false, emerged = false, skips = 0, builds = null, released = false;
   var accent = [146, 136, 255], accent2 = [84, 227, 198];
   // The light theme opens at dawn; the dark theme keeps the game's night.
   var lightTheme = root.getAttribute("data-theme") === "light";
@@ -614,35 +618,67 @@
 
   /* ---------- the bear flies home ---------- */
   var brandMark = document.querySelector(".site-head .brand .mark");
-  function drawFlight(t) {
-    if (!brandMark) return;
-    var r = brandMark.getBoundingClientRect();
-    if (!r.width) return;
-    var e = inOutCubic(t);
-    // The head's SVG origin and scale at the start: its place in the A.
-    var k0 = HEAD_SCALE * LS * sf;
-    var o0 = toScreen(aCX + (HEAD_CENTER_X - 24 - 24 * HEAD_SCALE) * LS, aCY + (HEAD_TOP - 28 - 5.5 * HEAD_SCALE) * LS);
-    var k1 = r.width / 48;
-    // Fly the head's centre along a gentle arc; scale geometrically.
-    var c0x = o0[0] + 24 * k0, c0y = o0[1] + 29 * k0, c1x = r.left + 24 * k1, c1y = r.top + 29 * k1;
-    var qx = lerp(c0x, c1x, 0.18), qy = lerp(c0y, c1y, 0.92);
-    var cx = (1 - e) * (1 - e) * c0x + 2 * (1 - e) * e * qx + e * e * c1x;
-    var cy = (1 - e) * (1 - e) * c0y + 2 * (1 - e) * e * qy + e * e * c1y;
-    var k = k0 * Math.pow(k1 / k0, e);
-    var ox = cx - 24 * k, oy = cy - 29 * k;
-    // It carries a little of the light with it.
+  // The head's centre and scale: in the A, and in the header.
+  function inName() {
+    var k = HEAD_SCALE * LS * sf;
+    var o = toScreen(aCX + (HEAD_CENTER_X - 24 - 24 * HEAD_SCALE) * LS, aCY + (HEAD_TOP - 28 - 5.5 * HEAD_SCALE) * LS);
+    return [o[0] + 24 * k, o[1] + 29 * k, k];
+  }
+  function inHeader() {
+    var r = brandMark && brandMark.getBoundingClientRect();
+    return r && r.width ? [r.left + r.width / 2, r.top + 29 * r.width / 48, r.width / 48] : null;
+  }
+  // From one place to another along a gentle arc; the scale goes geometrically.
+  function between(a, b, e, bx, by) {
+    var qx = lerp(a[0], b[0], bx), qy = lerp(a[1], b[1], by), f = 1 - e;
+    return [f * f * a[0] + 2 * f * e * qx + e * e * b[0], f * f * a[1] + 2 * f * e * qy + e * e * b[1], a[2] * Math.pow(b[2] / a[2], e)];
+  }
+  // c: from the name's colours to the header's. light: what it carries. hot: how bright it burns at work.
+  function drawHead(at, c, light, hot, tilt) {
+    var k = at[2];
     ix.setTransform(dpr, 0, 0, dpr, 0, 0);
     ix.globalCompositeOperation = P.blend;
-    var gl = Math.sin(Math.PI * e) * 0.28 * P.bearGain;
-    if (gl > 0.002) glow(cx, cy, 44 * k, P.bearGlow, gl);
+    if (light > 0.002) glow(at[0], at[1], 44 * k, P.bearGlow, light);
     ix.globalCompositeOperation = "source-over";
-    ix.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
-    var c = smooth(0.2, 0.85, e);
-    var g = ix.createLinearGradient(0, 6, 0, 50);
-    g.addColorStop(0, rgba(mixc(P.headLight, accent, c), 1)); g.addColorStop(1, rgba(mixc(P.headDark, accent, c), 1));
+    ix.translate(at[0], at[1]); ix.rotate(tilt); ix.scale(k, k); ix.translate(-24, -29);
+    if (hot > 0.01) {
+      // A dark edge keeps it apart from the blocks behind it.
+      ix.lineJoin = "round"; ix.lineWidth = 5; ix.strokeStyle = rgba([12, 9, 32], 0.75 * hot);
+      ix.beginPath(); ix.arc(10, 14, 8.5, 0, Math.PI * 2); ix.closePath(); ix.moveTo(46.5, 14); ix.arc(38, 14, 8.5, 0, Math.PI * 2); ix.closePath(); ix.stroke(); ix.stroke(BODY);
+      ix.fillStyle = rgba([24, 17, 58], hot); ix.fill(BODY);
+    }
+    var g = ix.createLinearGradient(0, 6, 0, 50), top = mixc(P.headLight, accent, c), low = mixc(P.headDark, accent, c);
+    g.addColorStop(0, rgba(mixc(top, [255, 253, 255], hot), 1)); g.addColorStop(1, rgba(mixc(low, [214, 207, 255], hot), 1));
     ix.fillStyle = g;
     ix.beginPath(); ix.arc(10, 14, 8.5, 0, Math.PI * 2); ix.closePath(); ix.arc(38, 14, 8.5, 0, Math.PI * 2); ix.closePath(); ix.fill();
     ix.fill(MARK, "evenodd");
+  }
+  function drawFlight(t) {
+    var to = inHeader(), e = inOutCubic(t);
+    if (to) drawHead(between(inName(), to, e, 0.18, 0.92), smooth(0.2, 0.85, e), Math.sin(Math.PI * e) * 0.28 * P.bearGain, 0, 0);
+  }
+  // To the hero, over it laying blocks, and home. The block bear wakes when it is done.
+  function drawBuild(U) {
+    var k = Math.max(0.9, builds.size() / 165), e, at;
+    function on(u) { var p = builds.at(u); return [p[0], p[1], k]; }
+    if (U < B_OUT[1]) {
+      e = inOutCubic((U - B_OUT[0]) / (B_OUT[1] - B_OUT[0]));
+      at = between(inName(), on(0), e, 0.35, 1.15);
+      drawHead(at, 0, 0.3 * e * P.bearGain, e, -0.22 * Math.sin(Math.PI * e));
+    } else if (U < B_BUILD[1]) {
+      var t = (U - B_BUILD[0]) / (B_BUILD[1] - B_BUILD[0]), w = lerp(t, smooth(0, 1, t), 0.45);
+      builds.build(w);
+      at = on(w);
+      var ahead = builds.at(Math.min(1, w + 0.012)), behind = builds.at(Math.max(0, w - 0.012));
+      drawHead(at, 0, 0.3 * P.bearGain, 1, Math.max(-0.3, Math.min(0.3, (ahead[0] - behind[0]) / builds.size() * 2.2)));
+    } else {
+      builds.build(1);
+      var to = inHeader(); if (!to) return;
+      e = inOutCubic((U - B_HOME[0]) / (B_HOME[1] - B_HOME[0]));
+      at = between(on(1), to, e, 0.45, 1.25);
+      builds.watch(at[0], at[1]);
+      drawHead(at, smooth(0.2, 0.85, e), (0.3 * (1 - e)) * P.bearGain, 1 - smooth(0.1, 0.8, e), -0.16 * Math.sin(Math.PI * e));
+    }
   }
 
   /* ---------- the site emerges ---------- */
@@ -706,7 +742,8 @@
     var quickFade = quick && B ? 1 - smooth(0, 0.25, U) : 1;
     var identAlpha = (reduced ? 1 - smooth(handoff, handoff + 0.42, T) : 1) * quickFade;
     // The bear holds at the origin while the site opens, then flies home.
-    var flight = B_FLIGHT, flying = B && !quick && !reduced && U >= flight[0];
+    if (builds === null && B && !quick && !reduced && U >= B_OUT[0]) builds = skips < 2 && inHeader() && URS.hero && URS.hero.begin() ? URS.hero : false;
+    var flight = builds ? [B_OUT[0], B_HOME[1]] : B_FLIGHT, flying = B && !quick && !reduced && U >= flight[0];
     // --- the veil ---
     var auraLevel = 0, flash = 0, streakLevel = 0;
     if (reduced) auraLevel = p.reveal * 0.65;
@@ -728,11 +765,11 @@
       v.heat = 1 - smooth(win[1] - 0.3, win[1], U);
       emerge(tau);
       if (U >= win[0] && stage.style.pointerEvents !== "none") { stage.style.pointerEvents = "none"; skipButton.classList.add("is-gone"); }
-      if (U >= win[1] - 0.2) releaseReveals();
+      if (U >= win[1] - 0.2) { releaseReveals(); if (builds) letGo(); }
     }
     v.offset = [offX, offY]; v.scale = sf; v.center = [aCX, aCY];
     v.ink = accent; v.ink2 = accent2; v.dawn = lightTheme;
-    veil.draw(v);
+    if (B && !reduced && U > frontWindow()[1] + 0.25) veilCanvas.style.display = "none"; else veil.draw(v);
     // --- the ident ---
     ix.setTransform(1, 0, 0, 1, 0, 0);
     ix.globalCompositeOperation = "source-over"; ix.globalAlpha = 1;
@@ -762,7 +799,7 @@
     }
     if (flying && !landed) {
       var ft = (U - flight[0]) / (flight[1] - flight[0]);
-      if (ft >= 1) land(); else drawFlight(ft);
+      if (ft >= 1) land(); else if (builds) drawBuild(U); else drawFlight(ft);
     }
   }
 
@@ -773,7 +810,7 @@
     last = now;
     if (!paused && started) T += dt * speed;
     try {
-      var end = handoff + (reduced ? CALM_FADE : quick ? QUICK_END : B_END);
+      var end = handoff + (reduced ? CALM_FADE : quick ? QUICK_END : builds ? B_BUILT_END : B_END);
       if (started && T >= end) { finish(); return; }
       render();
     } catch (err) { finish(); throw err; }
@@ -811,16 +848,22 @@
   skipButton.addEventListener("click", function () { skip(); skip(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) finish(); });
 
+  // The page is open: keys, wheel and scrolling are the visitor's again.
+  function letGo() {
+    if (released) return;
+    released = true; speed = Math.min(speed, 1.5);
+    window.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("wheel", onWheel);
+    window.removeEventListener("touchmove", onWheel);
+    window.removeEventListener("scroll", onScroll);
+  }
   function finish() {
     if (finished) return;
     finished = true;
     if (raf) cancelAnimationFrame(raf);
     land();
     releaseReveals();
-    window.removeEventListener("keydown", onKey, true);
-    window.removeEventListener("wheel", onWheel);
-    window.removeEventListener("touchmove", onWheel);
-    window.removeEventListener("scroll", onScroll);
+    letGo();
     veil.destroy();
     if (stage.parentNode) stage.parentNode.removeChild(stage);
     if (skipButton.parentNode) skipButton.parentNode.removeChild(skipButton);

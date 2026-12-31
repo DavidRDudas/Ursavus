@@ -1,6 +1,8 @@
 /* Ursavus: the hero. One set of blocks builds the dawn bear, and rebuilds
    itself as each game when its name is pointed at. The pointer pushes blocks
    aside, a press blows them apart, and they always find their way back.
+   After the studio opening the small bear of the logo lays the blocks itself:
+   intro.js flies it along route() and says how far it has come.
    WebGL2, instanced cubes, no dependencies. */
 (function () {
   "use strict";
@@ -180,6 +182,34 @@
     }
   }
 
+  /* ---------- laid by the small bear ---------- */
+  // Its way over the figure, in the units of the view: from the lower right,
+  // side to side and up, to the upper left, where it leaves for the header.
+  const SWEEPS = 2.5, HELD = new Uint8Array(N), LAID = new Float32Array(N);
+  let building = false, progress = 0, gaze = null;
+  function route(u) {
+    const y = -0.98 + 1.96 * u, wide = 0.78 - 0.3 * Math.pow(Math.max(0, -y), 3);
+    return [wide * Math.cos(Math.PI * 2 * SWEEPS * u), y];
+  }
+  function holdAll() {
+    aim("bear", true); building = true; progress = -1;
+    const way = []; for (let q = 0; q <= 120; q++) way.push(route(q / 120));
+    for (let i = 0; i < N; i++) {       // each block is laid where the bear passes closest
+      const x = T[i * 3], y = T[i * 3 + 1]; let best = 0, near = 1e9;
+      for (let q = 0; q <= 120; q++) { const dx = way[q][0] - x, dy = (way[q][1] - y) * 1.5, d = dx * dx + dy * dy; if (d < near) { near = d; best = q; } }
+      HELD[i] = 1; S[i] = 0; LAID[i] = Math.min(1, best / 120 + hash(i * 8.3) * 0.035);
+    }
+  }
+  function lay(i) {
+    const a = i * 3, at = route(LAID[i]), z = 0.75 + SEED[i] * 0.2, q = hash(i * 2.9) * 6.283, f = 0.5 + hash(i * 4.9) * 1.6;
+    HELD[i] = 0; WAIT[i] = 0;
+    P[a] = P[a + 1] = P[a + 2] = V[a] = V[a + 1] = V[a + 2] = 0;
+    P[a] = M[0] * at[0] + M[3] * at[1] + M[6] * z; P[a + 1] = M[1] * at[0] + M[4] * at[1] + M[7] * z; P[a + 2] = M[2] * at[0] + M[5] * at[1] + M[8] * z;
+    kick(a, Math.cos(q) * f, Math.sin(q) * f, 0.6 * f);
+    S[i] = ST[i] * 0.35; G[i] = 1; C[a] = 0.93; C[a + 1] = 0.9; C[a + 2] = 1;   // fresh blocks are bright, then take their colour
+  }
+  function finishBuild() { if (!building) return; building = false; progress = 1; blink = -0.02; if (current === "bear") { clearTimeout(cycle); cycle = setTimeout(next, 7000); } }
+
   /* ---------- program ---------- */
   const VS = `#version 300 es
   layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec2 aUv;
@@ -292,7 +322,7 @@
   function step(dt) {
     time += dt;
     const shape = SHAPES[current], idle = Math.sin(time * 0.5) * 0.22;
-    const lx = ptr.on ? Math.max(-1, Math.min(1, ptr.x / 2.6)) : 0, ly = ptr.on ? Math.max(-1, Math.min(1, ptr.y / 2)) : 0;
+    const lx = gaze ? gaze[0] : ptr.on ? Math.max(-1, Math.min(1, ptr.x / 2.6)) : 0, ly = gaze ? gaze[1] : ptr.on ? Math.max(-1, Math.min(1, ptr.y / 2)) : 0;
     ptr.lookX += (lx - ptr.lookX) * Math.min(1, dt * 5); ptr.lookY += (ly - ptr.lookY) * Math.min(1, dt * 5);
     poseYaw += (shape.yaw - poseYaw) * Math.min(1, dt * 3); posePitch += (shape.pitch - posePitch) * Math.min(1, dt * 3);
     yaw = poseYaw + ptr.lookX * 0.62 + (ptr.on ? idle * 0.2 : idle); pitch = posePitch - ptr.lookY * 0.36 + Math.sin(time * 0.37) * 0.03;
@@ -300,9 +330,10 @@
     const speed = Math.min(1.6, Math.hypot(ptr.vx, ptr.vy) / Math.max(dt, 0.008) * 0.09), pushing = ptr.on && speed > 0.02;
     const pvx = ptr.vx, pvy = ptr.vy; ptr.vx = ptr.vy = 0;
     blink -= dt; if (blink < -0.13) blink = 2.6 + Math.random() * 4;
-    const lid = blink < 0 ? 0 : 1, damp = Math.exp(-dt * 5.6), ease = 1 - Math.exp(-dt * 6);
+    const lid = blink < 0 || building ? 0 : 1, damp = Math.exp(-dt * 5.6), ease = 1 - Math.exp(-dt * 6);
     for (let i = 0; i < N; i++) {
       const a = i * 3;
+      if (HELD[i]) { if (building && LAID[i] > progress) { BUF[i * 10 + 3] = 0; continue; } lay(i); }
       if (WAIT[i] > 0) {
         WAIT[i] -= dt; const drag = Math.exp(-dt * 1.6);
         V[a] *= drag; V[a + 1] = V[a + 1] * drag - dt * 0.6; V[a + 2] *= drag;
@@ -350,7 +381,7 @@
   }
   function wake() { if (raf === null && !still()) raf = requestAnimationFrame(frame); }
   function settle(name) {               // reduced motion or paused: change without movement
-    aim(name, true); poseYaw = SHAPES[name].yaw; posePitch = SHAPES[name].pitch; ptr.lookX = ptr.lookY = 0; scatter = 0; time = 0; step(1e-5); draw();
+    HELD.fill(0); building = false; aim(name, true); poseYaw = SHAPES[name].yaw; posePitch = SHAPES[name].pitch; ptr.lookX = ptr.lookY = 0; scatter = 0; time = 0; step(1e-5); draw();
   }
   function show(name) { if (name === current) return; if (still()) settle(name); else { aim(name); wake(); } mark(name); }
 
@@ -386,6 +417,23 @@
     started = true; layout(); onScroll(); root.classList.add("voxels-live");
     if (still()) settle("bear"); else { scatterStart(); wake(); cycle = setTimeout(next, 8000); }
   }
+  // What the studio opening needs to have its bear lay the blocks.
+  URS.hero = {
+    // True when the figure can be built in view; the first blocks then wait for the bear.
+    begin: function () {
+      if (started || still()) return false;
+      layout(); const f = figure.getBoundingClientRect(), x = f.left + f.width / 2, y = f.top + f.height / 2;
+      if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return false;
+      started = true; onScroll(); holdAll(); root.classList.add("voxels-live"); poseYaw = SHAPES.bear.yaw; posePitch = SHAPES.bear.pitch; wake();
+      return true;
+    },
+    // Where the bear is on its way, in the window, and how large the figure is.
+    at: function (u) { const r = hero.getBoundingClientRect(), p = route(u); return [r.left + cx + p[0] * size, r.top + cy - p[1] * size]; },
+    size: function () { return size; },
+    build: function (u) { if (u >= 1) finishBuild(); else if (u > progress) progress = u; },
+    watch: function (x, y) { const r = hero.getBoundingClientRect(); gaze = [Math.max(-1, Math.min(1, (x - r.left - cx) / size / 2.2)), Math.max(-1, Math.min(1, (r.top + cy - y) / size / 1.6))]; }
+  };
+  window.addEventListener("urs:intro-done", function () { finishBuild(); gaze = null; });
   new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) wake(); }).observe(hero);
   new ResizeObserver(function () { layout(); if (started && raf === null) draw(); }).observe(hero);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
