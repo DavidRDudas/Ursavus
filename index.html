@@ -33,7 +33,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261231-3">
+  <link rel="stylesheet" href="styles.css?v=20261231-4">
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -102,46 +102,44 @@
         </div>
 
         <div class="games">
-          <article class="saltglass reveal" id="saltglass" data-game="saltglass">
-            <h3 class="sr">Saltglass</h3>
-            <img class="saltglass-cover" src="saltglass-cover.webp" alt="The name Saltglass over a coast at sunset: a person glides under a white and orange wing, above a glass house on a cliff and a sea with mountains behind" width="1232" height="706" decoding="async">
-            <div class="saltglass-copy">
+          <article class="game-plate reveal" id="saltglass" data-game="saltglass">
+            <figure class="game-art stage" data-ascent>
+              <img src="saltglass-cover.webp" alt="" width="1232" height="706" decoding="async">
+              <canvas role="img" aria-label="A drawing of the land at night, from the glass house by the sea to the summit 27 kilometres inland, with twelve stone lanterns along the way"></canvas>
+              <figcaption><span class="art-number" data-count role="status">Twelve lanterns</span><span class="art-caption">Each one you light changes the night for good.</span></figcaption>
+              <button class="btn btn--primary stage-play" type="button" data-light hidden>Light them yourself</button>
+              <button class="btn btn--primary stage-play" type="button" data-dark hidden>Start the night again</button>
+            </figure>
+            <p class="stage-keys"><span class="for-keys"><b>Click</b> a lantern or use the button.</span><span class="for-touch"><b>Tap</b> a lantern or use the button.</span> Drawn for this page, height and distance to one scale. Not a picture from the game, and not a map of its lanterns.</p>
+            <div class="game-copy">
+            <div class="plate-head">
               <div>
-                <p class="saltglass-line">A quiet game of exploration, from a glass house by the sea to a summit of 8,849 metres.</p>
-                <p class="release-badge" data-saltglass-badge>Coming January 2027</p>
+                <h3 class="plate-name">Saltglass</h3>
               </div>
-              <div>
-                <p>Walk, swim, sail and glide through one unbroken world, from a glass house by the sea to a summit of 8,849 metres. Light twelve lanterns, find the torn pages of a journal, and learn why someone set a lamp at every place she loved. Nothing hunts you and nothing runs out.</p>
-                <details class="game-details"><summary>Inside the game <span aria-hidden="true">+</span></summary><dl class="specs">
-                  <div><dt>One world, from the beach to the summit</dt><dd>Behind the glass house lie an old wood, river meadows, a great valley with a lake, and a mountain of 8,849 metres. The summit is 27 kilometres inland, and you can go there. Once the world is open, no loading screen comes between you and the top.</dd></div>
-                  <div><dt>On foot, on the water, in the air</dt><dd>Swim and dive in the sea, the lake and the rivers. Take the pilot boat into a storm, or paddle a canoe over the lake. Open the wing and glide: wind climbs the slopes, warm air rises under the clouds, and both will carry you.</dd></div>
-                  <div><dt>A torn journal</dt><dd>Una lived in the glass house with Bram, who blew glass and was losing his memory. She set a lamp at every place they loved and wrote down why. The pages are out there, and she reads each one to you when you find it.</dd></div>
-                  <div><dt>A camera worth carrying</dt><dd>Choose the lens, the opening and the light. There are 37 things in this world worth a picture, from a deer at arm’s length to a whale out of the water.</dd></div>
-                  <div><dt>At your own pace</dt><dd>No enemies, no score, no clock. You can stop time, choose the hour and call the weather.</dd></div>
-                  <div><dt>What you need</dt><dd>Windows 10 or 11 (64 bit), or a Mac with an Apple chip (macOS 12 or later). Keyboard and mouse, or a controller. Single-player, in English.</dd></div>
-                </dl></details>
-                <p class="btnrow">
+              <p class="plate-kind">First-person exploration</p>
+              <p class="release-badge" data-saltglass-badge>Coming January 2027</p>
+            </div>
+            <div class="plate-body">
+              <p class="sum">A quiet game of exploration, from a glass house by the sea to a summit of 8,849 metres.</p>
+              <p>Walk, swim, sail and glide through one unbroken world, from a glass house by the sea to a summit of 8,849 metres. Light twelve lanterns, find the torn pages of a journal, and learn why someone set a lamp at every place she loved. Nothing hunts you and nothing runs out.</p>
+              <p class="btnrow">
                   <a class="tlink magnetic" href="contact.html#cform">Ask about Saltglass <span class="arr" aria-hidden="true">→</span></a>
                   <span class="steam-soon" data-saltglass-steam>Coming to Steam in January 2027</span>
                 </p>
-              </div>
             </div>
-            <!-- The trailer and the screenshots from the brief go here once their files are in the repository. -->
-            <section class="ascent" data-ascent aria-labelledby="ascent-t">
-              <div class="ascent-sky"><canvas role="img" aria-label="A drawing of the land at night, from the glass house by the sea to the summit 27 kilometres inland, with twelve stone lanterns along the way"></canvas></div>
-              <div class="ascent-foot">
-                <div>
-                  <h4 id="ascent-t">Twelve lanterns</h4>
-                  <p>Twelve stone lanterns stand across the land, from the beach to the summit. Each one you light changes the night for good.</p>
-                </div>
-                <div class="ascent-act">
-                  <button class="btn ascent-light" type="button" data-light disabled>Light the first lantern</button>
-                  <button class="btn ascent-dark" type="button" data-dark hidden>Start the night again</button>
-                  <p data-count role="status">Twelve lanterns, all dark.</p>
-                </div>
-              </div>
-              <p class="ascent-note">Drawn for this page, height and distance to one scale. Not a picture from the game, and not a map of its lanterns.</p>
-            </section>
+            <details class="game-details"><summary>Inside the game <span aria-hidden="true">+</span></summary><dl class="specs">
+                <div><dt>One world, from the beach to the summit</dt><dd>Behind the glass house lie an old wood, river meadows, a great valley with a lake, and a mountain of 8,849 metres. The summit is 27 kilometres inland, and you can go there. Once the world is open, no loading screen comes between you and the top.</dd></div>
+                <div><dt>On foot, on the water, in the air</dt><dd>Swim and dive in the sea, the lake and the rivers. Take the pilot boat into a storm, or paddle a canoe over the lake. Open the wing and glide: wind climbs the slopes, warm air rises under the clouds, and both will carry you.</dd></div>
+                <div><dt>A torn journal</dt><dd>Una lived in the glass house with Bram, who blew glass and was losing his memory. She set a lamp at every place they loved and wrote down why. The pages are out there, and she reads each one to you when you find it.</dd></div>
+                <div><dt>A camera worth carrying</dt><dd>Choose the lens, the opening and the light. There are 37 things in this world worth a picture, from a deer at arm’s length to a whale out of the water.</dd></div>
+                <div><dt>At your own pace</dt><dd>No enemies, no score, no clock. You can stop time, choose the hour and call the weather.</dd></div>
+                <div><dt>What you need</dt><dd>Windows 10 or 11 (64 bit), or a Mac with an Apple chip (macOS 12 or later). Keyboard and mouse, or a controller. Single-player, in English.</dd></div>
+              </dl></details>
+            <!-- The screenshots and trailers from the brief join this row once their files are in the repository. -->
+            <div class="shots" role="group" aria-label="Pictures from Saltglass">
+                <a class="shot" href="saltglass-cover.webp" data-shot><img src="saltglass-cover.webp" alt="The name Saltglass over a coast at sunset: a person glides under a white and orange wing, above a glass house on a cliff and a sea with mountains behind" width="1232" height="706" loading="lazy" decoding="async"></a>
+            </div>
+            </div>
           </article>
 
           <article class="game-plate reveal" id="painted-crowns" data-game="painted-crowns">
@@ -162,12 +160,6 @@
             <div class="plate-body">
               <p class="sum">A dungeon that grows from a single seed.</p>
               <p>Every floor is procedurally generated — grown from a seed rather than hand-placed — and the difficulty adapts to how you actually play. Built in Unity. No two descents are the same, and none of them are unfair.</p>
-              <details class="game-details"><summary>Inside the game <span aria-hidden="true">+</span></summary><dl class="specs">
-                <div><dt>Procedural depth</dt><dd>Floors grown from a single seed — coherent and surprising, never the same twice.</dd></div>
-                <div><dt>Adaptive difficulty</dt><dd>The dungeon reads how you play and pushes back to match — challenging, never cheap.</dd></div>
-                <div><dt>Roguelike discipline</dt><dd>Runs that matter. Death is permanent; what you learn is not.</dd></div>
-                <div><dt>Status</dt><dd>Available now on Steam.</dd></div>
-              </dl></details>
               <p class="btnrow">
                 <a class="tlink magnetic" href="contact.html#cform">Talk to us about Painted Crowns <span class="arr" aria-hidden="true">→</span></a>
                 <a class="btn steam-link magnetic" href="https://store.steampowered.com/app/5192590/Painted_Crowns/" aria-label="View Painted Crowns on Steam" title="View Painted Crowns on Steam">
@@ -175,6 +167,12 @@
                 </a>
               </p>
             </div>
+            <details class="game-details"><summary>Inside the game <span aria-hidden="true">+</span></summary><dl class="specs">
+                <div><dt>Procedural depth</dt><dd>Floors grown from a single seed — coherent and surprising, never the same twice.</dd></div>
+                <div><dt>Adaptive difficulty</dt><dd>The dungeon reads how you play and pushes back to match — challenging, never cheap.</dd></div>
+                <div><dt>Roguelike discipline</dt><dd>Runs that matter. Death is permanent; what you learn is not.</dd></div>
+                <div><dt>Status</dt><dd>Available now on Steam.</dd></div>
+              </dl></details>
             <div class="shots" role="group" aria-label="Pictures from Painted Crowns">
                 <a class="shot" href="shots/crowns-1.webp" data-shot><img src="shots/crowns-1.webp" alt="The bear-hooded hero in blue, facing a slime, an ape and a skeleton in a red brick dungeon" width="1280" height="720" loading="lazy" decoding="async"></a>
                 <a class="shot" href="shots/crowns-2.webp" data-shot><img src="shots/crowns-2.webp" alt="The hero in red paint in a dark blue-walled room with two enemies closing in" width="1280" height="720" loading="lazy" decoding="async"></a>
@@ -201,12 +199,6 @@
             <div class="plate-body">
               <p class="sum">A neon arcade shooter built for one more run.</p>
               <p>A high-intensity twin-stick shooter about speed, precision, and replayability. You pilot a customizable starfighter across three distinct combat systems, each with its own enemies, bosses, hazards, upgrades, and scoring — rendered in low-poly geometry and neon wireframe, with chromatic light, particle-heavy destruction, and transitions that move with the music.</p>
-              <details class="game-details"><summary>Inside the game <span aria-hidden="true">+</span></summary><dl class="specs">
-                <div><dt>Cycle</dt><dd>Structured rescue missions, built on precision under pressure.</dd></div>
-                <div><dt>Vector</dt><dd>Escalating arena warfare against swarms that keep coming.</dd></div>
-                <div><dt>Asteroid</dt><dd>Fully spherical planetary battles with destructible asteroids — combat wrapped around a whole world.</dd></div>
-                <div><dt>Beyond the campaigns</dt><dd>Challenge modes, endless progression, a shared hangar, achievements, bestiary entries, rankings, exportable scorecards, and AI pilots flying attract-mode demos.</dd></div>
-              </dl></details>
               <p class="btnrow">
                 <a class="tlink magnetic" href="contact.html#cform">Tell us about your best run <span class="arr" aria-hidden="true">→</span></a>
                 <a class="btn steam-link magnetic" href="https://store.steampowered.com/app/5068020/KLAST/" aria-label="View Klast on Steam" title="View Klast on Steam">
@@ -214,6 +206,12 @@
                 </a>
               </p>
             </div>
+            <details class="game-details"><summary>Inside the game <span aria-hidden="true">+</span></summary><dl class="specs">
+                <div><dt>Cycle</dt><dd>Structured rescue missions, built on precision under pressure.</dd></div>
+                <div><dt>Vector</dt><dd>Escalating arena warfare against swarms that keep coming.</dd></div>
+                <div><dt>Asteroid</dt><dd>Fully spherical planetary battles with destructible asteroids — combat wrapped around a whole world.</dd></div>
+                <div><dt>Beyond the campaigns</dt><dd>Challenge modes, endless progression, a shared hangar, achievements, bestiary entries, rankings, exportable scorecards, and AI pilots flying attract-mode demos.</dd></div>
+              </dl></details>
             <div class="shots" role="group" aria-label="Pictures from Klast">
                 <a class="shot" href="shots/klast-1.webp" data-shot><img src="shots/klast-1.webp" alt="A golden grid bending under an explosion as hexagon swarms close in" width="1280" height="720" loading="lazy" decoding="async"></a>
                 <a class="shot" href="shots/klast-2.webp" data-shot><img src="shots/klast-2.webp" alt="The starfighter fighting across the surface of a blue wireframe planet" width="1280" height="720" loading="lazy" decoding="async"></a>
@@ -240,12 +238,6 @@
             <div class="plate-body">
               <p class="sum">Turn their fire against them.</p>
               <p>An invading fleet has learned humanity's flight patterns. Give it something it hasn't seen before. Every dash leaves a glass mirror in your wake — place it across an incoming volley and send their shots back into the fleet. Graze bullets, keep your kill chain alive, and charge your mirrors toward homing returns.</p>
-              <details class="game-details"><summary>Inside the game <span aria-hidden="true">+</span></summary><dl class="specs">
-                <div><dt>Mirror combat</dt><dd>Reflect incoming volleys and turn desperate escapes into devastating counterattacks.</dd></div>
-                <div><dt>Your ship, your run</dt><dd>Six distinct ships, 24 weapon configurations, and two selectable specials per ship — from slowing time to unleashing a giant beam.</dd></div>
-                <div><dt>Polarity</dt><dd>Switch colors to absorb matching bullets, store their energy, and release homing volleys in a second campaign mode.</dd></div>
-                <div><dt>Beyond the clear</dt><dd>Five stages, five difficulty levels, Flight Academy, Practice, Boss Run, hidden encounters, and unlockable pilot stories.</dd></div>
-              </dl></details>
               <p class="btnrow">
                 <a class="tlink magnetic" href="contact.html#cform">Ask about Shatterwing <span class="arr" aria-hidden="true">→</span></a>
                 <a class="btn steam-link magnetic" href="https://store.steampowered.com/app/5286270/Shatterwing" aria-label="View Shatterwing on Steam" title="View Shatterwing on Steam">
@@ -253,6 +245,12 @@
                 </a>
               </p>
             </div>
+            <details class="game-details"><summary>Inside the game <span aria-hidden="true">+</span></summary><dl class="specs">
+                <div><dt>Mirror combat</dt><dd>Reflect incoming volleys and turn desperate escapes into devastating counterattacks.</dd></div>
+                <div><dt>Your ship, your run</dt><dd>Six distinct ships, 24 weapon configurations, and two selectable specials per ship — from slowing time to unleashing a giant beam.</dd></div>
+                <div><dt>Polarity</dt><dd>Switch colors to absorb matching bullets, store their energy, and release homing volleys in a second campaign mode.</dd></div>
+                <div><dt>Beyond the clear</dt><dd>Five stages, five difficulty levels, Flight Academy, Practice, Boss Run, hidden encounters, and unlockable pilot stories.</dd></div>
+              </dl></details>
             <div class="shots" role="group" aria-label="Pictures from Shatterwing">
                 <a class="shot" href="shots/shatterwing-1.webp" data-shot><img src="shots/shatterwing-1.webp" alt="A ship above a green planet turning a fan of violet bullets back on its fleet" width="1280" height="720" loading="lazy" decoding="async"></a>
                 <a class="shot" href="shots/shatterwing-2.webp" data-shot><img src="shots/shatterwing-2.webp" alt="A stone skull boss pouring pink bullets down the screen" width="1280" height="720" loading="lazy" decoding="async"></a>
@@ -426,17 +424,17 @@
     </div>
   </footer>
 
-  <script defer src="settings.js?v=20261231-3"></script>
-  <script defer src="intro.js?v=20261231-3"></script>
-  <script defer src="app.js?v=20261231-3"></script>
-  <script defer src="viz.js?v=20261231-3"></script>
-  <script defer src="sprites.js?v=20261231-3"></script>
-  <script defer src="voxels.js?v=20261231-3"></script>
-  <script defer src="ascent.js?v=20261231-3"></script>
-  <script defer src="arcade.js?v=20261231-3"></script>
-  <script defer src="game-crowns.js?v=20261231-3"></script>
-  <script defer src="game-klast.js?v=20261231-3"></script>
-  <script defer src="game-shatterwing.js?v=20261231-3"></script>
-  <script defer src="gallery.js?v=20261231-3"></script>
+  <script defer src="settings.js?v=20261231-4"></script>
+  <script defer src="intro.js?v=20261231-4"></script>
+  <script defer src="app.js?v=20261231-4"></script>
+  <script defer src="viz.js?v=20261231-4"></script>
+  <script defer src="sprites.js?v=20261231-4"></script>
+  <script defer src="voxels.js?v=20261231-4"></script>
+  <script defer src="ascent.js?v=20261231-4"></script>
+  <script defer src="arcade.js?v=20261231-4"></script>
+  <script defer src="game-crowns.js?v=20261231-4"></script>
+  <script defer src="game-klast.js?v=20261231-4"></script>
+  <script defer src="game-shatterwing.js?v=20261231-4"></script>
+  <script defer src="gallery.js?v=20261231-4"></script>
 </body>
 </html>

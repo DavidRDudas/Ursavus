@@ -1,6 +1,7 @@
 /* Ursavus: the twelve lanterns of Saltglass. The land from the sea to the
    summit, 27 kilometres by 8,849 metres, drawn at one scale both ways. Light
    the lanterns and the night changes; it stays changed on the next visit.
+   Like the other stages it runs by itself until someone takes over.
    Quiet on purpose: no score, no clock, nothing moves quickly. */
 (function () {
   "use strict";
@@ -14,7 +15,7 @@
   const PLACES = [[0.6, "Glass house"], [4.3, "Old wood"], [8.2, "River meadows"], [13.6, "The lake"]];
   const SEA = 4.6, BEYOND = 3.4, LAND = 27, PEAK = 8.849;
 
-  let W = 0, H = 0, dpr = 1, km = 40, base = 0, cam = 0, camTo = 0, night = null, lit = null, far = null, t = 0, level = 0;
+  let W = 0, H = 0, dpr = 1, km = 40, base = 0, cam = 0, camTo = 0, night = null, lit = null, far = null, t = 0, level = 0, mine = false, wait = 2;
   const on = SPOTS.map(function () { return 0; }), target = SPOTS.map(function () { return 0; });
   const clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; }, mix = function (a, b, k) { return a + (b - a) * k; };
   const hash = function (x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -74,9 +75,10 @@
   function resize() {
     const w = box.clientWidth, h = canvas.parentNode.clientHeight; if (!w || !h) return; W = w; H = h; dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    km = Math.max(W / (SEA + LAND + BEYOND), 25); km = Math.min(km, (H * 0.72) / PEAK); base = H * 0.86;
+    // The shoreline sits just high enough for the names and the measure to clear the caption and the button.
+    km = Math.max(W / (SEA + LAND + BEYOND), W < 560 ? 22 : 25); base = Math.min(H * 0.78, box.querySelector("figcaption").offsetTop - 60, (next.offsetTop || again.offsetTop || H) - 60); km = Math.min(km, (base - 46) / PEAK);
     const all = (SEA + LAND + BEYOND) * km; if (all < W) { km = W / (SEA + LAND + BEYOND); }
-    night = paintLand(false); lit = paintLand(true); far = paintFar(); aimCamera(true); draw();
+    night = paintLand(false); lit = paintLand(true); far = paintFar(); aimCamera(true); draw(); box.classList.add("is-live");
   }
   function width() { return (SEA + LAND + BEYOND) * km; }
   function aimCamera(now) { let i = target.indexOf(0); if (i < 0) i = SPOTS.length - 1; const room = Math.max(0, width() - W); camTo = clamp((SPOTS[i] + SEA) * km - W * 0.5, 0, room); if (now) cam = camTo; }
@@ -118,41 +120,48 @@
 
     c.globalAlpha = 1; const s = clamp(km / 40, 0.95, 1.25); SPOTS.forEach(function (x, i) { lantern(sx(x), sy(land(x)) + 1, on[i], s * (i === target.indexOf(0) ? 1.12 : 1)); });
     // the next one to light
-    const nx = target.indexOf(0); if (nx >= 0) { const x = sx(SPOTS[nx]), y = sy(land(SPOTS[nx])) - 30 * s + Math.sin(t * 2) * 1.5; c.fillStyle = CREAM; c.beginPath(); c.moveTo(x - 4.5, y - 5); c.lineTo(x + 4.5, y - 5); c.lineTo(x, y); c.fill(); }
+    const nx = mine ? target.indexOf(0) : -1; if (nx >= 0) { const x = sx(SPOTS[nx]), y = sy(land(SPOTS[nx])) - 30 * s + Math.sin(t * 2) * 1.5; c.fillStyle = CREAM; c.beginPath(); c.moveTo(x - 4.5, y - 5); c.lineTo(x + 4.5, y - 5); c.lineTo(x, y); c.fill(); }
     // names and measures
-    c.fillStyle = CREAM; c.textAlign = "center"; c.font = "italic 400 15px Fraunces,Georgia,serif"; PLACES.forEach(function (p) { c.globalAlpha = 0.86; c.fillText(p[1], sx(p[0]), base + 24); });
-    c.textAlign = "right"; c.globalAlpha = 0.95; c.fillText("8,849 metres", sx(LAND) - 20, sy(PEAK) - 6);
-    c.globalAlpha = 0.4; const ry = base + 42; if (ry < H - 14) { c.fillRect(sx(0), ry, LAND * km, 1); c.fillRect(sx(0), ry - 4, 1, 9); c.fillRect(sx(LAND), ry - 4, 1, 9); c.globalAlpha = 0.86; c.textAlign = "right"; c.fillText("27 kilometres inland", sx(LAND) - 8, ry - 7); }
+    c.fillStyle = CREAM; c.textAlign = "center"; c.font = "italic 400 15px Fraunces,Georgia,serif"; PLACES.forEach(function (p) { const x = sx(p[0]), hw = c.measureText(p[1]).width / 2; c.globalAlpha = 0.9 * clamp((x - hw) / 14, 0, 1) * clamp((W - x - hw) / 14, 0, 1); c.fillText(p[1], sx(p[0]), base + 24); });
+    const top = clamp((W + 8 - sx(LAND)) / 14, 0, 1); c.textAlign = "right"; c.globalAlpha = 0.95 * top; c.fillText("8,849 metres", sx(LAND) - 20, sy(PEAK) - 6);
+    c.globalAlpha = 0.4; const ry = base + 42; if (ry < H - 14) { c.fillRect(sx(0), ry, LAND * km, 1); c.fillRect(sx(0), ry - 4, 1, 9); c.fillRect(sx(LAND), ry - 4, 1, 9); c.globalAlpha = 0.86 * top; c.textAlign = "right"; c.fillText("27 kilometres inland", sx(LAND) - 8, ry - 7); }
     c.globalAlpha = 1;
   }
 
   /* ---------- lighting ---------- */
   function still() { return motionQuery.matches || (URS.motion && URS.motion.paused()); }
   function say() {
+    if (!mine) { count.textContent = "Twelve lanterns"; next.textContent = "Light them yourself"; next.hidden = false; again.hidden = true; return; }
     const n = target.filter(Boolean).length; count.textContent = n ? WORDS[n] + (n === 12 ? " are lit." : n === 1 ? " lantern of twelve is lit." : " lanterns of twelve are lit.") : "Twelve lanterns, all dark.";
     next.textContent = n === 0 ? "Light the first lantern" : n === 11 ? "Light the last lantern" : "Light the next lantern"; next.hidden = n === 12; again.hidden = n !== 12;
   }
   function save() { try { localStorage.setItem("urs-lanterns", target.join("")); } catch (e) {} }
-  function light(i) { if (i < 0 || target[i]) return; target[i] = 1; save(); say(); if (target.indexOf(0) < 0) again.focus({ preventScroll: true }); if (still()) snap(); else { setTimeout(function () { aimCamera(); }, 900); wake(); } }
+  // Left alone, the night lights itself lantern by lantern, rests, and begins again.
+  function alone(dt) {
+    wait -= dt; if (wait > 0) return; const i = target.indexOf(0);
+    if (i < 0) { target.fill(0); wait = 3; } else { target[i] = 1; wait = i === SPOTS.length - 1 ? 9 : 1.7; } aimCamera();
+  }
+  function light(i) { if (i < 0) return; if (!mine) { mine = true; target.fill(0); } if (target[i]) return; target[i] = 1; save(); say(); if (target.indexOf(0) < 0) again.focus({ preventScroll: true }); if (still()) snap(); else { setTimeout(function () { aimCamera(); }, 900); wake(); } }
   function snap() { target.forEach(function (v, i) { on[i] = v; }); level = target.filter(Boolean).length; aimCamera(true); draw(); }
-  next.addEventListener("click", function () { light(target.indexOf(0)); });
+  next.addEventListener("click", function () { light(mine ? target.indexOf(0) : 0); });
   again.addEventListener("click", function () { target.fill(0); save(); say(); if (still()) snap(); else { aimCamera(); wake(); } next.focus({ preventScroll: true }); });
   function nearest(e) { const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = -1, d = 34; SPOTS.forEach(function (s, i) { const q = Math.hypot(sx(s) - x, sy(land(s)) - 10 - y); if (q < d) { d = q; b = i; } }); return b; }
   canvas.addEventListener("click", function (e) { light(nearest(e)); });
-  canvas.addEventListener("pointermove", function (e) { const i = nearest(e); canvas.style.cursor = i >= 0 && !target[i] ? "pointer" : ""; });
+  canvas.addEventListener("pointermove", function (e) { const i = nearest(e); canvas.style.cursor = i >= 0 && !(mine && target[i]) ? "pointer" : ""; });
 
   /* ---------- running ---------- */
   let raf = null, last = 0, seen = false, ready = false;
   function frame(now) {
     raf = null; if (!seen || document.hidden || still()) { last = 0; return; }
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now; t += dt; let sum = 0;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now; t += dt; if (!mine) alone(dt); let sum = 0;
     for (let i = 0; i < on.length; i++) { on[i] += clamp(target[i] - on[i], -dt * 1.6, dt * 1.1); sum += target[i]; }
     level += clamp(sum - level, -dt * 7, dt * 0.8); cam += (camTo - cam) * (1 - Math.exp(-dt * 2.2)); draw(); raf = requestAnimationFrame(frame);
   }
   function wake() { if (raf === null && ready) raf = requestAnimationFrame(frame); }
-  try { (localStorage.getItem("urs-lanterns") || "").split("").forEach(function (v, i) { if (i < 12 && v === "1") target[i] = on[i] = 1; }); } catch (e) {}
-  level = target.filter(Boolean).length; say(); next.disabled = false;
-  new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen && !ready) { ready = true; resize(); if (document.fonts && document.fonts.load) document.fonts.load("italic 400 15px Fraunces").then(draw); } wake(); }, { rootMargin: "200px" }).observe(box);
+  try { (localStorage.getItem("urs-lanterns") || "").split("").forEach(function (v, i) { if (i < 12 && v === "1") { target[i] = on[i] = 1; mine = true; } }); } catch (e) {}
+  if (!mine) for (let i = 0; i < (still() ? 12 : 5); i++) target[i] = on[i] = 1;
+  level = target.filter(Boolean).length; say();
+  new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen && !ready) { ready = true; resize(); if (document.fonts && document.fonts.load) document.fonts.load("italic 400 15px Fraunces").then(resize); } wake(); }, { rootMargin: "200px" }).observe(box);
   new ResizeObserver(function () { if (ready && (box.clientWidth !== W || canvas.parentNode.clientHeight !== H)) resize(); }).observe(box);
   document.addEventListener("visibilitychange", wake);
   window.addEventListener("urs:motion", function () { if (!ready) return; if (still()) snap(); else wake(); });
