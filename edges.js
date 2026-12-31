@@ -41,21 +41,28 @@
       solid = sheet(canvas.width, canvas.height); const s = solid.getContext("2d"); s.imageSmoothingQuality = "high";
       const light = URS.isLight ? URS.isLight() : document.documentElement.getAttribute("data-theme") === "light";
       const name = (img.getAttribute("data-name") || "0 0 0 0").split(" ").map(function (q, n) { return n % 2 ? q / 430 * ny : q / 920 * nx; });
+      // The blocks keep to the free space around the picture: they stop short of the
+      // line above, the words beside and the game window below.
+      const top = box.closest(".game-top"), g = top && getComputedStyle(top), band = top && top.closest(".game-plate");
+      const side = g && g.gridTemplateColumns.split(" ").length > 1, free = function (px) { return Math.max(2, parseFloat(px) * dpr / cell - 0.5) || REACH + 5; };
+      const above = free(band && getComputedStyle(band).paddingTop), beside = side ? free(g.columnGap) : REACH + 5, below = free(g && (side ? g.marginBottom : g.rowGap));
       const kept = [], round = 5; loose = []; thin = light ? 0.5 : 0.3; clear = light ? 0.7 : 1.1;
       for (let j = -REACH; j < ny + REACH; j++) for (let i = -REACH; i < nx + REACH; i++) {
         // Distance to the rounded border in cells, positive inside, roughened in clumps.
         const px = Math.abs(i + 0.5 - nx / 2) - nx / 2 + round, py = Math.abs(j + 0.5 - ny / 2) - ny / 2 + round;
         const ox = Math.max(px, 0), oy = Math.max(py, 0), d = round - Math.hypot(ox, oy) - Math.min(Math.max(px, py), 0);
+        const room = Math.min(REACH + 5, j < 0 ? above : REACH + 5, i >= nx ? beside : REACH + 5, j >= ny ? below : REACH + 5), tight = (REACH + 5) / room;
+        if (Math.max(-j, i - nx + 1, j - ny + 1) > room - 0.5 && (j < 0 || i >= nx || j >= ny)) continue;
         const rough = noise(i * 0.27 + 7 + order * 31, j * 0.27 + 3) * 0.7 + noise(i * 0.8 + 2 + order * 57, j * 0.8 + 9) * 0.3 - 0.5;
         // The border wanders in and out, and never into the name.
-        const free = Math.hypot(Math.max(name[0] - i - 1, i - name[2], 0), Math.max(name[1] - j - 1, j - name[3], 0));
-        const wander = rough * 10 - 1.4, v = d + (d > 0 ? Math.max(Math.min(wander, 1), -free * 0.75, -5) : wander) + (hash(i, j) - 0.5) * 0.5;
+        const clearOf = Math.hypot(Math.max(name[0] - i - 1, i - name[2], 0), Math.max(name[1] - j - 1, j - name[3], 0));
+        const wander = rough * 10 - 1.4, v = (d < 0 ? d * tight : d) + (d > 0 ? Math.max(Math.min(wander, 1), -clearOf * 0.75, -5) : wander) + (hash(i, j) - 0.5) * 0.5;
         const inside = i >= 0 && j >= 0 && i < nx && j < ny;
         if (inside && v > 0.55) { kept.push([i, j, v]); continue; }
         const t = 1 - (0.55 - v) / REACH; if (t <= 0 || hash(i + 31 + order * 101, j + 17) > Math.pow(t, 2.1)) continue;
         const len = Math.hypot(ox, oy) || 1, sx = i + 0.5 < nx / 2 ? -1 : 1, sy = j + 0.5 < ny / 2 ? -1 : 1;
         const vx = Math.max(px, py) > 0 ? ox / len * sx : px > py ? sx : 0, vy = Math.max(px, py) > 0 ? oy / len * sy : px > py ? 0 : sy;
-        loose.push({ i: i, j: j, t: t, nx: vx, ny: vy, a: hash(i * 3, j + 5), b: hash(i + 9, j * 3), x: 0, y: 0, vx: 0, vy: 0 });
+        loose.push({ i: i, j: j, t: t, nx: vx, ny: vy, room: 1 / tight, a: hash(i * 3, j + 5), b: hash(i + 9, j * 3), x: 0, y: 0, vx: 0, vy: 0 });
       }
       s.save(); s.beginPath(); kept.forEach(function (k) { s.rect(pad + k[0] * cell, pad + k[1] * cell, cell, cell); }); s.clip(); s.drawImage(img, pad, pad, pw, ph); s.restore();
       // The outermost tiles already let the page through.
@@ -94,9 +101,9 @@
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, canvas.width, canvas.height); c.drawImage(solid, 0, 0);
       const calm = still();
       for (let n = loose.length - 1; n >= 0; n--) {
-        const p = loose[n], o = 1 - p.t, size = 1 - o * (thin + 0.5 * p.b), sway = calm ? 0 : o * cell * 0.45;
-        const x = pad + (p.i + 0.5) * cell + p.nx * o * o * cell * 3.4 * p.a + p.x + Math.sin(time * (0.5 + p.a * 0.5) + p.b * 6.3) * sway;
-        const y = pad + (p.j + 0.5) * cell + p.ny * o * o * cell * 3.4 * p.b + p.y + Math.cos(time * (0.4 + p.b * 0.5) + p.a * 6.3) * sway;
+        const p = loose[n], o = 1 - p.t, size = 1 - o * (thin + 0.5 * p.b), sway = calm ? 0 : o * cell * 0.45 * p.room;
+        const x = pad + (p.i + 0.5) * cell + p.nx * o * o * cell * 3.4 * p.a * p.room + p.x + Math.sin(time * (0.5 + p.a * 0.5) + p.b * 6.3) * sway;
+        const y = pad + (p.j + 0.5) * cell + p.ny * o * o * cell * 3.4 * p.b * p.room + p.y + Math.cos(time * (0.4 + p.b * 0.5) + p.a * 6.3) * sway;
         const turn = (p.b - 0.5) * o * 1.5 + (p.x * 0.6 + p.y * 0.4) / cell * 0.12, k = Math.cos(turn) * size, l = Math.sin(turn) * size;
         c.globalAlpha = clamp(Math.pow(p.t, clear) * 0.95, 0, 1) * (1 - (p.far || 0));
         c.setTransform(k, l, -l, k, x, y); c.drawImage(atlas, p.u, p.v, tile, tile, -cell / 2, -cell / 2 - p.deep, tile, tile);

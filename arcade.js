@@ -166,7 +166,7 @@
       if (active && active !== self) active.quit();
       sound.wake(); clearInput(); game.reset(false); shown = ""; set("play"); showScore();
       const r = box.getBoundingClientRect(), head = document.querySelector(".site-head"), top = head ? head.offsetHeight : 0, off = r.top + r.height / 2 - (innerHeight + top) / 2;
-      if (Math.abs(off) > 40) window.scrollBy({ top: off, behavior: motionQuery.matches ? "auto" : "smooth" });
+      if (Math.abs(off) > 40 || r.top < top + 8) window.scrollBy({ top: off, behavior: motionQuery.matches ? "auto" : "smooth" });
       settling = performance.now() + 900;
       canvas.tabIndex = 0; canvas.focus({ preventScroll: true }); wake();
     };
